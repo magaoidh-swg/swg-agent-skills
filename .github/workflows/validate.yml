@@ -1,0 +1,35 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Skills front matter, manifests, links
+        run: node scripts/validate.mjs
+
+      - name: Claude Code plugin validator
+        run: |
+          npx -y @anthropic-ai/claude-code plugin validate . --strict
+          for p in plugins/*/; do npx -y @anthropic-ai/claude-code plugin validate "$p" --strict; done
+
+      - name: Skills CLI discovery (npx skills)
+        run: |
+          if ls plugins/*/skills/*/SKILL.md >/dev/null 2>&1; then
+            npx -y skills add . --list
+          else
+            echo "no skills yet"
+          fi

@@ -1,0 +1,20 @@
+{
+  "name": "swg-server-skills",
+  "description": "Agent skills for running and developing Star Wars Galaxies private servers: SWGEmu Core3 and SWG-Source (NGE).",
+  "owner": {
+    "name": "magaoidh-swg",
+    "url": "https://github.com/magaoidh-swg"
+  },
+  "plugins": [
+    {
+      "name": "core3",
+      "source": "./plugins/core3",
+      "description": "SWGEmu Core3 (Pre-CU): Lua and engine pitfalls, where each gameplay rate and switch lives, and the server console."
+    },
+    {
+      "name": "swg-source",
+      "source": "./plugins/swg-source",
+      "description": "SWG-Source (NGE): processes and zones, Java scripts and triggers, objvars, datatables, string ids, natives, the console, and the game database."
+    }
+  ]
+}
