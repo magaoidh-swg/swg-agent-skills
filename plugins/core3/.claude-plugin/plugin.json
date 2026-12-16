@@ -1,0 +1,13 @@
+{
+  "name": "core3",
+  "version": "0.1.0",
+  "description": "SWGEmu Core3 (Pre-CU) server knowledge: Lua and engine pitfalls, where each gameplay rate and switch lives, and the server console.",
+  "author": {
+    "name": "magaoidh-swg",
+    "url": "https://github.com/magaoidh-swg"
+  },
+  "homepage": "https://github.com/magaoidh-swg/swg-server-skills",
+  "repository": "https://github.com/magaoidh-swg/swg-server-skills",
+  "license": "MIT",
+  "keywords": ["swg", "star-wars-galaxies", "swgemu", "core3", "lua"]
+}
