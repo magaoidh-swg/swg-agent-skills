@@ -81,5 +81,16 @@ count the tiers (skill `core3-server`).
   log for `failed to parse`.
 - A manager global is read when its manager loads, a `Core3.*` key at first use: both usually
   need a restart.
+- **Two settings are read but change nothing.**
+  - `maxSpawnQuantity` (`managers/resource_manager.lua:80`) is read in
+    `ResourceManagerImplementation::loadConfigData`
+    (`src/server/zone/managers/resource/ResourceManagerImplementation.cpp:110`) and stored by
+    `ResourceSpawner::setSpawningParameters` in `maxSpawnAmount` (`ResourceSpawner.cpp:109`),
+    which no other code reads. To change how many resources spawn, use `spawnThrottling` and
+    the pool sizes instead.
+  - `bin/conf/features.lua` would be run by `Features::loadFeatures`
+    (`src/server/features/Features.cpp:16`), but nothing calls `loadFeatures`: `ServerCore`
+    declares a `features` member, sets it to `nullptr` (`src/server/ServerCore.cpp:94`) and never
+    creates it. Feature switches are `Core3.*` config keys (the table above).
 - Changing a value the client displays (a capacity, a cap) can confuse players; prefer slowing
   a timer to raising a cap.
