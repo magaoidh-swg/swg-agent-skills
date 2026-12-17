@@ -1,6 +1,6 @@
 ---
 name: swg-source-server
-description: How the SWG-Source (NGE) game server works - the cluster's processes and zones, Java scripts and triggers and the order scripts run in, objvars versus script variables, datatables (.tab to .iff, CRLF), string ids and which channels take free text, natives that are stubs or stop the process, the console and runScript, compiling one script to check it, the planetary map, quests, named money accounts, and what the game database holds. Use before reading or writing SWG-Source scripts or datatables, when planning a feature for an SWG-Source server, and when a claim about the game needs a file and line.
+description: How the SWG-Source (NGE) game server works - the cluster's processes and zones, Java scripts and triggers and the order scripts run in, objvars versus script variables, datatables (.tab to .iff, CRLF), string ids and which channels take free text, natives that are stubs or stop the process, the console and runScript, compiling one script to check it, the planetary map, quests, named money accounts, the customer service and god mode logs (turning them on, their lines), and what the game database holds. Use before reading or writing SWG-Source scripts or datatables, when planning a feature for an SWG-Source server, and when a claim about the game needs a file and line.
 ---
 
 # The SWG-Source engine
@@ -67,6 +67,12 @@ process. [How the text is passed, and what silence means](references/console-run
 [A shipped quest's follow-on hangs on its tasks](references/quest-follow-on-hangs-on-tasks.md).
 [Credits come from named accounts](references/credits-come-from-named-accounts.md).
 [A window says nothing when its player logs out](references/a-window-says-nothing-at-logout.md).
+
+**The game's own logs.** Admin commands, god mode, trades and credits are written to the log
+channels `CustomerService` and `GodMode`, which land nowhere until a `[SharedLog] logTarget` is
+set: [the customer service and god mode logs](references/customer-service-and-god-mode-logs.md)
+(how to turn them on, the line formats, which commands are written, rotation, and the folder
+that must exist before the start).
 
 **The game database.**
 [What it says about resources and the market](references/game-database-resources-and-market.md):
