@@ -13,7 +13,8 @@ screenshot. What is left is a loop:
 
 Each turn takes a few seconds (the input, a short wait for the game to draw, the capture, and the
 model reading the image). That is fast enough to log in, talk to an NPC, open a terminal, use a
-slash command or walk a short way; it is far too slow to play anything that needs reactions.
+slash command or look around; it is far too slow to play anything that needs reactions, and it
+must not steer a character (see the hard rules in SKILL.md).
 
 **The Windows calls.** All from `user32.dll`, through a small C# type the module compiles with
 `Add-Type`; nothing is installed.

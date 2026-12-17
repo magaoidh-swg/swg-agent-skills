@@ -10,7 +10,8 @@ an SWG-Source server.
 - Chat, tells, emotes, slash commands, and reading the answers in the chat window.
 - Opening a window, a terminal, a conversation, a loot or quest window, and reading what it
   shows.
-- Walking a short way, turning the camera, standing somewhere and looking at what is there.
+- Turning the camera, standing where the server placed the character and looking at what is
+  there.
 - Seeing that something placed by the server (an NPC, a prop, weather, a holiday decoration) is
   visible to a player.
 
@@ -22,8 +23,10 @@ an SWG-Source server.
   special attack works cannot be judged this way.
 - **Movement and position.** Walking is a key held for a time; the distance depends on frame
   rate, terrain and lag. Turning is a mouse move whose angle depends on the client's settings.
-  Arriving at a precise spot means reading the position from the server and correcting step by
-  step.
+  Seen: a client kept auto-running after movement input and ran into walls; neither a movement
+  key nor a mouse click stopped it. So do not steer at all: place the character
+  server-side (an admin warp, a game master tool, the console) and read its position from the
+  server.
 - **Line of sight.** Whether a point can be seen depends on where the character and the camera
   really stand. A point that looked hidden behind a building's facade on a map was in plain view
   from the plaza in game, and a check of what can be seen from a point gave wrong answers behind
