@@ -45,10 +45,11 @@ if ($state.State -eq 'logged-out') {
 $watch = Start-SwgRecordWatch
 try {
   if ($Before) {
-    Open-SwgChat -ChatAt $ChatAt -Enter:$Enter
+    [void](Open-SwgChat -ChatAt $ChatAt -Enter:$Enter)
     Send-SwgText $Before; Start-Sleep -Milliseconds 200; Send-SwgKeys '{ENTER}'; Start-Sleep -Seconds 2
   }
-  Open-SwgChat -ChatAt $ChatAt -Enter:$Enter
+  # A pointer turned on here stays on: any key after /logout would cancel the countdown.
+  [void](Open-SwgChat -ChatAt $ChatAt -Enter:$Enter)
   Send-SwgText '/logout'; Start-Sleep -Milliseconds 200
   Send-SwgKeys '{ENTER}'
   $t0 = Get-Date

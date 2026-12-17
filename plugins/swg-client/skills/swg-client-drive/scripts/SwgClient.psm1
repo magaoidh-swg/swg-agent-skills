@@ -39,6 +39,10 @@ public static class SwgNative {
   [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr e);
   [DllImport("user32.dll")] public static extern short VkKeyScan(char c);
   [DllImport("user32.dll")] public static extern uint MapVirtualKey(uint code, uint type);
+  [StructLayout(LayoutKind.Sequential)] public struct CURSORINFO { public int cbSize; public int flags; public IntPtr hCursor; public POINT pt; }
+  [DllImport("user32.dll")] public static extern bool GetCursorInfo(ref CURSORINFO ci);
+  // False while the game hides the pointer (mouse-look: a reticle instead, clicks reach no window).
+  public static bool CursorShowing() { CURSORINFO ci = new CURSORINFO(); ci.cbSize = Marshal.SizeOf(typeof(CURSORINFO)); return GetCursorInfo(ref ci) && (ci.flags & 1) != 0; }
   // The game reads the keyboard through DirectInput, which reads scan codes: every key carries one.
   public static void KeyDown(byte vk) { keybd_event(vk, (byte)MapVirtualKey(vk, 0), 0, UIntPtr.Zero); }
   public static void KeyUp(byte vk) { keybd_event(vk, (byte)MapVirtualKey(vk, 0), 2, UIntPtr.Zero); }
@@ -94,6 +98,7 @@ function Get-SwgConfig {
     ShotsDir     = & $get 'ShotsDir' (Join-Path ([IO.Path]::GetTempPath()) 'swg-client-shots')
     ChatAt       = & $get 'ChatAt' '260,667'
     ZoomOut      = [int](& $get 'ZoomOut' 12)
+    PointerKey   = [int](& $get 'PointerKey' 0x12)
     Record       = $record
   }
 }
@@ -237,14 +242,46 @@ function Send-SwgClick {
   }
 }
 
+function Show-SwgPointer {
+  <# Make sure the game shows a mouse pointer, so a click reaches its interface. In mouse-look
+     (the NGE client's default in the world) the game hides the pointer and a click at the chat
+     box does nothing: the letters typed next act as hotkeys. Tapping PointerKey (Alt) toggles a
+     pointer. Returns $true when it toggled one on (tap the key again to go back to mouse-look),
+     $false when a pointer was already showing. Call it with the pointer over the game window. #>
+  $vk = (Get-SwgConfig).PointerKey
+  if ([SwgNative]::CursorShowing() -or -not $vk) { return $false }
+  Assert-SwgForeground
+  [SwgNative]::Key([byte]$vk); Start-Sleep -Milliseconds 400
+  if (-not [SwgNative]::CursorShowing()) {
+    throw "The game shows no mouse pointer (mouse-look) and PointerKey $vk did not bring one. No keys were typed. Use -Enter, or set PointerKey in the settings."
+  }
+  $true
+}
+
+function Hide-SwgPointer {
+  # Go back to mouse-look after Show-SwgPointer turned a pointer on.
+  $vk = (Get-SwgConfig).PointerKey
+  if (-not $vk -or -not [SwgNative]::CursorShowing()) { return }
+  Assert-SwgForeground
+  [SwgNative]::Key([byte]$vk); Start-Sleep -Milliseconds 300
+}
+
 function Open-SwgChat {
-  <# Put the keyboard focus in the chat input. Default: click the input box (window pixels).
-     -Enter: press Enter instead (safe only when no window with a default button is open). #>
+  <# Put the keyboard focus in the chat input. Default: click the input box (window pixels),
+     after turning a pointer on if the game is in mouse-look. -Enter: press Enter instead (safe
+     only when no window with a default button is open). Returns $true when it turned a pointer
+     on, so the caller can turn it off again (Hide-SwgPointer) when done. #>
   param([string]$ChatAt = (Get-SwgConfig).ChatAt, [switch]$Enter)
   $p = Set-SwgForeground
-  if ($Enter) { Send-SwgKeys '{ENTER}'; Start-Sleep -Milliseconds 300; return }
+  if ($Enter) { Send-SwgKeys '{ENTER}'; Start-Sleep -Milliseconds 300; return $false }
+  $rect = Get-SwgWindowRect $p
+  $xy = $ChatAt -split ','
+  Assert-SwgPointer ($rect.X + [int]$xy[0]) ($rect.Y + [int]$xy[1])
+  [void][SwgNative]::SetCursorPos($rect.X + [int]$xy[0], $rect.Y + [int]$xy[1]); Start-Sleep -Milliseconds 150
+  $shown = Show-SwgPointer
   Send-SwgClick -Process $p -At $ChatAt
   Start-Sleep -Milliseconds 300
+  $shown
 }
 
 # ---- pictures -----------------------------------------------------------------------------

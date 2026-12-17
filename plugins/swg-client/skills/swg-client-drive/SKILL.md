@@ -54,6 +54,9 @@ you close anything on this method.
 The scripts were used on Windows 11 Pro (build 26300) with Windows PowerShell 5.1 and
 PowerShell 7.6, against a 64-bit SWG 2.0 (NGE) client on an SWG-Source server. They use only .NET and
 `user32.dll`; nothing is installed. The Core3 settings are from the Core3 source, not from a run.
+On 2026-12-17 the scripts as published here were run against a live SWG-Source server and its
+client: status, start to the server's login record, camera, a chat line, a clean logout
+confirmed by the server's record, and `server-logs.ps1` and `web-shot.mjs` against that host.
 
 ## Commands
 
@@ -94,7 +97,10 @@ running: look at the shot, run it again).
 - **Learn the pointer.** The NGE client starts in mouse-look: the reticle, not the pointer,
   picks objects, and a click at a point does nothing. Tap Alt (`swg-input.ps1 -Vk 0x12`) for a
   pointer; then a right-click targets what is under it and a double-click uses it. While the
-  pointer is on, a mouse move moves the pointer and does not turn the view.
+  pointer is on, a mouse move moves the pointer and does not turn the view. `swg-say.ps1` and
+  `swg-logout.ps1` check for this themselves: when no pointer shows they tap `PointerKey` (Alt)
+  before clicking the chat box. Seen on a live run: without that, the click did nothing and the
+  typed line opened the character sheet and the datapad.
 - **Logout rules differ by server.** SWG-Source counts down 30 seconds; Core3 also cancels the
   countdown unless the character sits (`swg-logout.ps1 -Before "/sit"`). See the record notes.
 - **Idle drop.** Seen on an NGE client: after about ten idle minutes it dropped to character
