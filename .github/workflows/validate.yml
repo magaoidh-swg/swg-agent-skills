@@ -21,6 +21,13 @@ jobs:
       - name: Skills front matter, manifests, links
         run: node scripts/validate.mjs
 
+      - name: Scripts parse and lint (PowerShell parser, PSScriptAnalyzer, node --check)
+        shell: pwsh
+        run: |
+          Set-PSRepository PSGallery -InstallationPolicy Trusted
+          Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser -Force
+          ./scripts/check-scripts.ps1
+
       - name: Claude Code plugin validator
         run: |
           npx -y @anthropic-ai/claude-code plugin validate . --strict

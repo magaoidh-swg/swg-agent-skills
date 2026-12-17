@@ -1,19 +1,22 @@
 # SWG server skills
 
 Agent skills for people who run or develop a **Star Wars Galaxies private server**. They hold
-what an AI coding agent needs to know about the two open server engines, so it does not have to
-learn it again on every server:
+what an AI coding agent needs to know about the two open server engines, and how to check
+server work in game, so it does not have to learn it again on every server:
 
-| Plugin | Engine | What it knows |
+| Plugin | For | What it knows |
 |---|---|---|
 | [`core3`](plugins/core3/) | [SWGEmu Core3](https://github.com/swgemu/Core3) (Pre-CU), C++ and Lua | Lua and engine pitfalls, where each gameplay rate and switch lives, the server console |
 | [`swg-source`](plugins/swg-source/) | [SWG-Source](https://github.com/SWG-Source) (NGE), C++ and Java | Processes and zones, scripts and triggers, objvars, datatables, string ids, natives, the console, the game database |
+| [`swg-client`](plugins/swg-client/) | Either engine, with a game client on Windows | Driving a game client from an agent (start, chat, camera, screenshots, a clean logout confirmed by the server), what that can and cannot prove, and verifying deployed work with evidence on the issue. Carries PowerShell and Node scripts |
 
 Every fact names the file and line in the engine's public source that it comes from, or says how
-it was seen in game. The skills are prose and citations: no engine code is copied here.
+it was seen in game. The engine skills are prose and citations: no engine code is copied here.
+The `swg-client` skills also carry their own scripts, written for this repository (MIT).
 
 The skills use the open [Agent Skills](https://agentskills.io/specification) format, so any
-harness that reads `SKILL.md` can use them. Install only the plugin of the engine you run.
+harness that reads `SKILL.md` can use them. Install the plugin of the engine you run, and
+`swg-client` if an agent should check work in game.
 
 ## Install
 
@@ -22,6 +25,7 @@ harness that reads `SKILL.md` can use them. Install only the plugin of the engin
 ```sh
 claude plugin marketplace add magaoidh-swg/swg-server-skills
 claude plugin install core3@swg-server-skills        # or swg-source@swg-server-skills
+claude plugin install swg-client@swg-server-skills
 ```
 
 To offer the plugin to everyone who opens a repository, add this to the repository's
@@ -48,6 +52,7 @@ Docs: [plugin marketplaces](https://code.claude.com/docs/en/plugin-marketplaces)
 ```sh
 codex plugin marketplace add magaoidh-swg/swg-server-skills
 codex plugin add core3@swg-server-skills             # or swg-source@swg-server-skills
+codex plugin add swg-client@swg-server-skills
 ```
 
 Codex reads the marketplace at [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json)
@@ -62,28 +67,51 @@ harness reads, such as `.agents/skills/`:
 ```sh
 npx skills add magaoidh-swg/swg-server-skills --list          # what is here
 npx skills add magaoidh-swg/swg-server-skills --skill core3-lua
+npx skills add magaoidh-swg/swg-server-skills --skill 'swg-client-*'
 ```
 
 Or copy a skill folder (`plugins/<plugin>/skills/<skill>/`) into your harness's skills folder
-by hand. Each skill folder stands alone.
+by hand. Each skill folder stands alone, its scripts included.
+
+### Is `swg-client` safe to point at my live server?
+
+It is meant for the live server, because work is proved where it runs, and it is built to touch
+as little as possible there. Decide these before you let an agent use it:
+
+- **A test account and character of their own.** The scripts act only as the character in your
+  settings file. Never give an agent a real player's login, or the owner's.
+- **Reading, not writing, on the server.** The scripts read the server's login record and logs
+  with commands that print; `server-logs.ps1` refuses commands that change things. Give the
+  machine an account that can only read where you can.
+- **What the character does is real.** A line said in chat is seen by players nearby; a GM or
+  admin command changes the game. The skills tell the agent to use none unless the task asks.
+- **One agent at a time, and always log out.** A test character left in the world counts as
+  online and can hold up a restart. The logout script waits for the server's own record.
+- **Pictures leave the machine only after a look.** Publishing to a public repository needs an
+  explicit `-Reviewed`, after crop and blur. The settings files stay outside any repository.
 
 ### What is not here
 
 - **Codex `.codex-plugin/plugin.json`.** The Codex guide calls it a compatibility fallback for the
   root `plugin.json`, which these plugins have. It is left out.
+- **Scripts for Linux or macOS.** The game client is a Windows program; the `swg-client` scripts
+  run in Windows PowerShell 5.1 and PowerShell 7 on Windows.
 - **An in-session `/plugin` command line for Claude Code.** The commands above are the shell
   commands of the documentation; the in-session form was not checked.
 
 ## Layout
 
 ```
-.claude-plugin/marketplace.json      Claude Code marketplace: the two plugins
-.agents/plugins/marketplace.json     Codex marketplace: the same two plugins
+.claude-plugin/marketplace.json      Claude Code marketplace: the three plugins
+.agents/plugins/marketplace.json     Codex marketplace: the same three plugins
 plugins/<plugin>/
   .claude-plugin/plugin.json         Claude Code plugin manifest
   plugin.json                        Agent Plugins manifest (Codex)
-  skills/<skill>/SKILL.md            one skill; detail in skills/<skill>/references/
-scripts/validate.mjs                 the checks CI runs
+  skills/<skill>/SKILL.md            one skill; detail in skills/<skill>/references/,
+                                     its own scripts in skills/<skill>/scripts/
+scripts/validate.mjs                 the checks CI runs: skills, manifests, links, privacy
+scripts/check-scripts.ps1            the PowerShell parser, PSScriptAnalyzer and node --check
+                                     over the skills' scripts
 ```
 
 ## Contributing
@@ -95,11 +123,12 @@ first: it is the house style for skills, and agents read it too. In short:
    lines move), or says it was seen in game and how. What you read somewhere and did not
    confirm is marked *unverified*.
 2. Nothing about one server: no host names, addresses, paths on a machine, account, player or
-   character names, or a team's own workflow.
+   character names, or a team's own workflow. In scripts, every such value is a setting.
 3. No engine code beyond a short quoted line. Core3 is AGPL-3.0 and SWG-Source has its own terms;
-   this repository is MIT and holds prose and citations.
-4. Run `node scripts/validate.mjs` before you open a pull request. CI runs it, the Claude Code
-   plugin validator, and `npx skills add . --list`.
+   this repository is MIT and holds prose, citations and its own scripts.
+4. Run `node scripts/validate.mjs`, and `pwsh -File scripts/check-scripts.ps1` if you changed a
+   script, before you open a pull request. CI runs both, the Claude Code plugin validator, and
+   `npx skills add . --list`.
 
 ## Licence
 
