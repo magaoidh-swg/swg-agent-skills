@@ -65,6 +65,7 @@ process. [How the text is passed, and what silence means](references/console-run
 **The world, quests and money.**
 [The planetary map lives in memory](references/planetary-map-in-memory.md).
 [A shipped quest's follow-on hangs on its tasks](references/quest-follow-on-hangs-on-tasks.md).
+[A quest signal wakes every step that listens for it](references/a-quest-signal-wakes-every-listener.md).
 [Credits come from named accounts](references/credits-come-from-named-accounts.md).
 [A window says nothing when its player logs out](references/a-window-says-nothing-at-logout.md).
 
