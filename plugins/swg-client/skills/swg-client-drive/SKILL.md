@@ -26,6 +26,13 @@ you close anything on this method.
   Never just kill a client that is in the world, and never leave it idle there: a dropped
   client can leave the character in the world on the server, which then blocks a restart that
   waits for nobody to be online, or counts a ghost as a player.
+- **Place characters server-side; never steer them with keys or mouse.** No verification step
+  may depend on walking. Put the test character where the check needs it with the server's own
+  means (an admin teleport or warp command, a game master tool, the server console), then use
+  chat commands, tells and screenshots; turning the camera for a picture is fine. What can only
+  be shown by moving through the world is reported as not verified. Seen on a live run: a
+  client left auto-running into walls after a few movement keys, which a mouse or key tap did
+  not stop, and the person watching could not use the machine meanwhile.
 - **Nothing that changes the game unless the task asks for it.** Saying a line is harmless; GM
   and admin commands act on the real server.
 - **Do not answer prompts that are not the game's** (a firewall prompt, UAC, a password
@@ -71,7 +78,7 @@ swg-shot.ps1 -Out now.png            # the game window only; -Region "x,y,w,h", 
 swg-camera.ps1 -Zoom -12             # wheel notches; negative zooms out
 swg-camera.ps1 -Dx 325               # turn (measure how many pixels make 90 degrees on your client)
 swg-say.ps1 "Hello there"            # say a line, or a slash command: swg-say.ps1 "/tell SomeNpc hi"
-swg-input.ps1 -Keys "{ESC}"          # named keys; -Click "x,y" [-Double|-Right]; -Vk 0x57 -HoldMs 800
+swg-input.ps1 -Keys "{ESC}"          # named keys; -Click "x,y" [-Double|-Right]; -Vk 0x12 (Alt)
 swg-logout.ps1                       # /logout, hands off, wait for the server's logout record, close
 ```
 
