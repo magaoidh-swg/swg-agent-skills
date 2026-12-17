@@ -101,6 +101,13 @@ running: look at the shot, run it again).
   `swg-logout.ps1` check for this themselves: when no pointer shows they tap `PointerKey` (Alt)
   before clicking the chat box. Seen on a live run: without that, the click did nothing and the
   typed line opened the character sheet and the datapad.
+- **Never tap the pointer key with a game window open.** A window (a message box, a question)
+  already gives a pointer; a tap toggles the client's interface mode and hides the window
+  without answering it, and the client shows it again later. Seen on a live run. Answer or close
+  the window first: click its button, or `swg-input.ps1 -Keys "{ENTER}"` for its default button
+  (`{ESC}` closes it). The scripts check for a pointer before tapping (nudging the mouse so the
+  game sets it), and `swg-input.ps1 -Vk` refuses the pointer key while one shows (`-Force` to
+  leave pointer mode with no window open).
 - **Logout rules differ by server.** SWG-Source counts down 30 seconds; Core3 also cancels the
   countdown unless the character sits (`swg-logout.ps1 -Before "/sit"`). See the record notes.
 - **Idle drop.** Seen on an NGE client: after about ten idle minutes it dropped to character

@@ -242,6 +242,18 @@ function Send-SwgClick {
   }
 }
 
+function Test-SwgPointerShowing {
+  <# True when the game shows a mouse pointer: in pointer mode, or while one of its windows (a
+     message box, a question) is open. Call it with the pointer over the game window. The cursor
+     state read here is the one the window under the pointer last set, and the game sets it when
+     the mouse moves: nudge the mouse there and back first. Read without the nudge, it can say
+     "no pointer" while a game window is open, and a PointerKey tap then hides that window
+     without answering it. #>
+  [SwgNative]::mouse_event(0x0001, 1, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 150
+  [SwgNative]::mouse_event(0x0001, -1, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 250
+  [SwgNative]::CursorShowing()
+}
+
 function Show-SwgPointer {
   <# Make sure the game shows a mouse pointer, so a click reaches its interface. In mouse-look
      (the NGE client's default in the world) the game hides the pointer and a click at the chat
@@ -249,7 +261,7 @@ function Show-SwgPointer {
      pointer. Returns $true when it toggled one on (tap the key again to go back to mouse-look),
      $false when a pointer was already showing. Call it with the pointer over the game window. #>
   $vk = (Get-SwgConfig).PointerKey
-  if ([SwgNative]::CursorShowing() -or -not $vk) { return $false }
+  if (-not $vk -or (Test-SwgPointerShowing)) { return $false }
   Assert-SwgForeground
   [SwgNative]::Key([byte]$vk); Start-Sleep -Milliseconds 400
   if (-not [SwgNative]::CursorShowing()) {
