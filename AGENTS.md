@@ -1,14 +1,18 @@
 # Working in swg-server-skills
 
-This repository holds agent skills about the SWG private-server engines, for any server. It is
-public and MIT licensed. It holds prose and citations, not engine code.
+This repository holds agent skills about the SWG private-server engines, and about checking server
+work in game, for any server. It is public and MIT licensed. It holds prose, citations and the
+skills' own scripts, not engine code.
 
 ## Layout
 
 - `plugins/core3/` covers SWGEmu Core3 (Pre-CU). `plugins/swg-source/` covers SWG-Source (NGE).
+  `plugins/swg-client/` covers driving a game client from an agent and verifying work with
+  evidence, for either engine.
 - A skill is `plugins/<plugin>/skills/<skill>/SKILL.md`. Longer notes it links go in the same
-  folder's `references/`. Installers copy one skill folder at a time, so a skill links only to
-  files inside its own folder, and to other skills by name.
+  folder's `references/`, and scripts it runs in its own `scripts/`. Installers copy one skill
+  folder at a time, so a skill links only to files inside its own folder, and to other skills by
+  name.
 - Each plugin has two manifests that must agree: `.claude-plugin/plugin.json` (Claude Code) and
   `plugin.json` (Agent Plugins, read by Codex). Each plugin is listed in both marketplaces,
   `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`.
@@ -17,8 +21,8 @@ public and MIT licensed. It holds prose and citations, not engine code.
 
 - Front matter: only `name` and `description` (the Agent Skills keys `license`,
   `compatibility`, `metadata` and `allowed-tools` are allowed too). `name` is lowercase with
-  hyphens and equals the folder name. Skill names start with their engine (`core3-`,
-  `swg-source-`).
+  hyphens and equals the folder name. Skill names start with their plugin (`core3-`,
+  `swg-source-`, `swg-client-`).
 - `description` says what the skill covers and when to use it ("Use when ..."), precisely enough
   that an agent loads it for the right task and not for others. 1,024 characters at most.
 - Keep `SKILL.md` under 500 lines; move detail into `references/`.
@@ -35,6 +39,17 @@ public and MIT licensed. It holds prose and citations, not engine code.
   *unverified*.
 - Say what the fact means for someone changing a server: the trap, and what to do instead.
 
+## Writing a script
+
+- Every host, path, account, character, repository and window name is a parameter or a setting
+  in a small settings file the user fills in, with an `*.example.psd1` (or similar) beside the
+  script that names nothing real: the host `game-host`, paths under `C:\Games\` or `/srv/`.
+  Settings files live outside any repository.
+- A first line `# SPDX-License-Identifier: MIT` (after a shebang), then the usage.
+- Scripts that touch a live server only read, and say so; scripts that send input to a game
+  refuse when the input would land somewhere else.
+- Say in the skill which Windows, PowerShell or Node versions the scripts were used on.
+
 ## What does not belong here
 
 - Anything about one server or team: host names, addresses, machine paths, deployment layout,
@@ -44,5 +59,7 @@ public and MIT licensed. It holds prose and citations, not engine code.
 
 ## Before a pull request
 
-Run `node scripts/validate.mjs`. It checks front matter, manifests, links, and that no address or
-machine path slipped in. CI also runs `claude plugin validate` and `npx skills add . --list`.
+Run `node scripts/validate.mjs`. It checks front matter, manifests, links, and that no address,
+private host name, share, machine path or key slipped in, in prose and in scripts. If you changed
+a script, run `pwsh -File scripts/check-scripts.ps1` (the PowerShell parser, PSScriptAnalyzer,
+`node --check`). CI also runs both, `claude plugin validate` and `npx skills add . --list`.

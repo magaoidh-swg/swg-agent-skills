@@ -1,0 +1,13 @@
+{
+  "name": "swg-client-verify-scripts",
+  "private": true,
+  "description": "Headless page screenshots for verifying deployed work (playwright-core with an installed browser).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "web-shot": "node web-shot.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.65.2"
+  }
+}

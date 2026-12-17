@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "swg-client",
+  "version": "0.1.0",
+  "description": "Drive a Star Wars Galaxies game client from a coding agent on Windows, and verify deployed server work with evidence on the issue: PowerShell scripts, what the method can and cannot prove, read-only logs, image redaction, and an evidence branch for comment images.",
+  "author": {
+    "name": "magaoidh-swg",
+    "url": "https://github.com/magaoidh-swg"
+  },
+  "homepage": "https://github.com/magaoidh-swg/swg-server-skills",
+  "repository": "https://github.com/magaoidh-swg/swg-server-skills",
+  "license": "MIT",
+  "keywords": ["swg", "star-wars-galaxies", "game-client", "testing", "evidence", "powershell"]
+}
