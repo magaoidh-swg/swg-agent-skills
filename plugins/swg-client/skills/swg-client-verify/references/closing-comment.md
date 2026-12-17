@@ -20,8 +20,9 @@ listed ...>
 <the few log or event lines that prove it, players' names and addresses redacted>
 ```
 
-**Forced for the test:** <anything set with an admin command to make the check possible (made
-the test character invulnerable, spawned the creature at a known point), or "nothing">
+**Stubbed or forced for the test:** <everything set server-side to put the game in the state the
+check needs, which is only a means to the check (placed the test character with a warp, granted
+the item, made it invulnerable, spawned the creature at a known point), or "nothing">
 
 **Not verified:** <what could not be checked and why, or "nothing". If anything is listed here
 the issue stays open.>
@@ -31,6 +32,8 @@ Rules:
 
 - "Deployed" names what the server runs, read from the server, not what was merged.
 - "What was seen" is what happened, not what was expected. If the two differ, say so.
+- Characters are placed server-side, never steered; exercise only the part of the game the change
+  hooks into, and stub the rest.
 - Combat, movement and timing behaviour seen only through a driven client goes under
   "Not verified" unless a server record proves it, or the state was forced and said so.
 - Research and document-only issues link the merged document instead of pictures.
