@@ -55,6 +55,7 @@ goes through a window, chat, mail, a name, or a string that takes a parameter.
 call. [A native can be a stub](references/natives-that-are-stubs.md), and
 [bad input can stop the process](references/bad-input-stops-the-process.md). What a point on the
 ground is like: [a valid point can be inside a wall](references/a-valid-point-can-be-inside-a-wall.md).
+Whether something sees it: [line of sight to a point is cached by its x](references/line-of-sight-to-a-point-is-cached.md).
 
 **The console.** `game any runScript <script> <method> <text>` calls
 `public String <method>(String)` of that script on a game server; `game <pid> runScript …` on one
