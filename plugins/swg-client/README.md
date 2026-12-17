@@ -12,7 +12,8 @@ server record proves a login or a logout) are in each skill's `references/`.
 | [`swg-client-verify`](skills/swg-client-verify/SKILL.md) | Verify deployed work in game, in a web page or in the server's logs (read only), redact pictures, attach them to the issue, write the closing comment | `publish-evidence`, `redact-image`, `server-logs` (PowerShell), `web-shot` (Node, playwright-core) |
 
 The scripts are Windows-only (the client is a Windows program). They were used on Windows 11 with
-Windows PowerShell 5.1 and PowerShell 7.6. Every host, path, account, character and repository
+Windows PowerShell 5.1 and PowerShell 7.6, and on 2026-12-17 run against a live SWG-Source
+server and its client. Every host, path, account, character and repository
 is a setting you fill in; the examples in `*.example.psd1` name nothing real.
 
 Install and contribution notes: the [repository README](../../README.md).

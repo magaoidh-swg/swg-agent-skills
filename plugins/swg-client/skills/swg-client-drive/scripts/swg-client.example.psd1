@@ -23,6 +23,11 @@
   # it depends on the window size, the UI scale and where the chat window sits.
   ChatAt       = '260,667'
 
+  # The key (virtual-key code) that toggles a mouse pointer when the client is in mouse-look
+  # (a reticle, no pointer; the NGE client's default in the world). swg-say and swg-logout tap
+  # it before clicking the chat box when no pointer shows. 0x12 = Alt; 0 = never tap it.
+  PointerKey   = 0x12
+
   # Mouse-wheel notches to zoom out after entering the world (the default camera is too close).
   ZoomOut      = 12
 
