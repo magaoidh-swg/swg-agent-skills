@@ -85,11 +85,10 @@ gh issue close 140 -R your-org/your-server      # only when everything was verif
 
 ## 5. The closing comment
 
-The template: [references/closing-comment.md](references/closing-comment.md). It says what is
-deployed, what was done, what was seen, the pictures with one line each, the log lines that
-prove it (redacted), and **Not verified:** with what could not be checked. Anything under "Not
-verified" keeps the issue open. Research and document-only issues link the merged document
-instead of pictures.
+The template and its rules: [references/closing-comment.md](references/closing-comment.md). It
+says what is deployed, what was done, what was seen, the pictures with one line each, the log
+lines that prove it (redacted), what was forced for the test, and **Not verified:** with what
+could not be checked, which keeps the issue open.
 
 The scripts were used on Windows 11 Pro (build 26300) with Windows PowerShell 5.1 and
 PowerShell 7.6, `gh` signed in, Node 24 and playwright-core 1.65.

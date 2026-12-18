@@ -14,6 +14,12 @@
   start one with swg-start.ps1 and run this again.
   Exit codes: 0 logged out and closed, 1 precondition, 3 no logout record in time (the client is
   left running: look at the shot, then run this again), 4 no server record configured.
+.PARAMETER TimeoutSec  How long to wait for the logout record (default 180).
+.PARAMETER ChatAt      The chat input box, "x,y" in game-window pixels (default from settings).
+.PARAMETER Enter       Open chat with Enter instead of a click (when the mouse is blocked; close
+                       open windows first).
+.PARAMETER Before      A line typed before /logout, such as "/sit".
+.PARAMETER Out         Screenshot path (default <ShotsDir>\logout.png).
 .EXAMPLE
   powershell -NoProfile -File swg-logout.ps1
 .EXAMPLE

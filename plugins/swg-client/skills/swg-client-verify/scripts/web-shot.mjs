@@ -49,8 +49,13 @@ let browser;
 try {
   browser = await launch(opt.channel);
 } catch (e) {
-  if (opt.channel) console.error(`could not start ${opt.channel}: ${e.message.split("\n")[0]}`);
-  else console.error("Playwright's headless shell is not installed. Install it once, in this folder:\n  npx playwright-core install chromium-headless-shell\nAn installed browser is used only with --channel msedge or chrome (on Windows each launch counts as a failed logon).");
+  const why = String(e && e.message || e).split("\n")[0];
+  if (opt.channel) console.error(`could not start ${opt.channel}: ${why}`);
+  else {
+    console.error(`could not start Playwright's headless shell: ${why}`);
+    if (/Executable doesn't exist|playwright-core install/i.test(String(e && e.message)))
+      console.error("It is not installed. Install it once, in this folder:\n  npx playwright-core install chromium-headless-shell\nAn installed browser is used only with --channel msedge or chrome (on Windows each launch counts as a failed logon).");
+  }
   process.exit(1);
 }
 const errors = [];

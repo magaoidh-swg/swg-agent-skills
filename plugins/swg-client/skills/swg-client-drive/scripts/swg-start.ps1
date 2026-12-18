@@ -14,6 +14,7 @@
   4 started but no server record is configured (nothing confirms the login: look at the shot).
 .PARAMETER TimeoutSec   How long to wait for the login line (default 240).
 .PARAMETER ZoomOut      Mouse-wheel notches to zoom out after entering (default from settings, 0 = leave it).
+.PARAMETER Restart      Kill a client that already runs, then start a new one.
 .PARAMETER Out          Screenshot path (default <ShotsDir>\start.png).
 .EXAMPLE
   powershell -NoProfile -File swg-start.ps1

@@ -1,7 +1,11 @@
 # Ending a resource type on purpose
 
 **The fact.** A resource type ends when the game's clock passes one number, the type's
-`depleted_timestamp`, which was fixed when it spawned (7 to 21 days ahead). Nothing writes that
+`depleted_timestamp`, which was fixed when it spawned (7 to 21 days ahead: a random whole number
+between the class's `Pool Size Min` and `Pool Size Max` in
+`datatables/resource/resource_distribution.tab`, all 7 to 21 upstream, times
+`[GameServer] resourceTimeScale`, one day by default; `src:…/serverGame/src/shared/object/ResourceTypeObject.cpp:43`,
+`ServerResourceClassObject.cpp:499-500`, `ConfigServerGame.cpp:203`). Nothing writes that
 number again except the game's own `deplete`, and that is reached only from the console command
 `resource deplete <resource type oid>`, typed by a god-mode client. Without a client, a test can
 still make the game end a type itself:

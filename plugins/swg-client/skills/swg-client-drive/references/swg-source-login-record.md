@@ -7,7 +7,7 @@ choices.
 ## A record of your own (best)
 
 Write one line per login and logout from the player's script triggers. `OnLogin` and
-`OnLogout` are triggers of `script/player/base/base_player.java` (lines 1322 and 2169), and a
+`OnLogout` are triggers of `script/player/base/base_player.java` (lines 1322 and 2163), and a
 script attached to every player can do the same in its own handlers. One JSON object per line,
 with the event type and the character's name, is enough:
 
@@ -42,9 +42,11 @@ nobody was online.
 
 ## What else a stock server offers
 
-- The console's `game any info` gives a player count, but `any` is one game server, so the
-  count is that server's only.
-- The game database has no online flag; `players.last_login_time` says when, not whether.
+- The console's `game any info` gives a player count ("Number of Players",
+  SWG-Source/src `engine/server/library/serverGame/src/shared/console/CentralCommandParserGame.cpp:206-231`),
+  but `any` is one game server, so the count is that server's only.
+- The game database has no online flag; `players.last_login_time` says when, not whether
+  (set when the character is loaded at login, SWG-Source/src `game/server/database/packages/loader.plsql:570-573`).
 - The LogServer can write per-channel files once targets are enabled in
   `logServerTargets.cfg` (SWG-Source/configs); every target is commented out by default.
 

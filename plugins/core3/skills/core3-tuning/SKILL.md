@@ -13,7 +13,8 @@ Paths are in [swgemu/Core3](https://github.com/swgemu/Core3), branch `unstable`,
 1. **Manager Lua globals.** `bin/scripts/managers/*.lua` are run once by their C++ manager when
    it loads, and read as globals (for example `PlayerManagerImplementation::loadLuaConfig`,
    `src/server/zone/managers/player/PlayerManagerImplementation.cpp:237-254`;
-   `LootManagerImplementation.cpp:69-84`). Edit the file, or override it where the manager
+   `LootManagerImplementation::loadConfigData`, `LootManagerImplementation.cpp:65`). Changing a
+   global from a screenplay does nothing: the manager's Lua state is its own. Edit the file, or override it where the manager
    offers a custom file: `FactionManager` runs `scripts/custom_scripts/managers/faction_manager.lua`
    after the stock one (`src/server/zone/managers/faction/FactionManager.cpp:22`), and the
    schematic map loads `scripts/custom_scripts/managers/crafting/schematics.lua`
@@ -21,15 +22,19 @@ Paths are in [swgemu/Core3](https://github.com/swgemu/Core3), branch `unstable`,
    no such hook upstream. A change applies at restart (or at that manager's reload, where one
    exists).
 2. **`Core3.*` config keys.** `bin/conf/config.lua`, then `bin/conf/config-local.lua` on top
-   of it (`src/conf/ConfigManager.cpp:32-46`). Feature switches and limits. Many getters cache
-   the value on first read: restart to apply.
+   of it (`src/conf/ConfigManager.cpp:33-47`). Feature switches and limits. The files are read
+   only at startup, so an edit applies at restart. Many getters cache the value on first read
+   (the `cached…` statics in `src/conf/ConfigManager.h`) and read it again only when a value is
+   set while the server runs (`configVersion`, `ConfigManager.h:180-196`; for example the
+   console's `setpvpmode`).
 3. **Screenplay tables.** Fields of a screenplay's table, such as
    `VillageJediManagerTownship.VILLAGE_PHASE_DURATION`
    (`bin/scripts/screenplays/village/village_jedi_manager_township.lua:12`). Retune from a
    custom screenplay that loads after it.
 4. **Per-template values.** Set on each creature, loot group or schematic template, with no
-   global multiplier: the corpse loot drop chance is each mobile's `lootChance`, out of
-   10,000,000 (for example `bin/scripts/mobile/tatooine/canyon_krayt_dragon.lua:42`).
+   global multiplier: the corpse loot drop chance is the `lootChance` of each entry of a
+   mobile's `lootGroups`, out of 10,000,000 (for example
+   `bin/scripts/mobile/tatooine/canyon_krayt_dragon.lua:42`).
 
 ## Where things live
 
@@ -65,22 +70,25 @@ Paths are in [swgemu/Core3](https://github.com/swgemu/Core3), branch `unstable`,
   `random(baseChance) <= chance` (lines 1064-1066).
 - **Skill mods**: `chance = getLevelRankValue(level, 0.2, 0.9) × modifier × levelChance`
   against `random(skillModChance)` (lines 579-580); the margin picks one to three mods
-  (lines 589-593). A small `skillModChance` gives mods nearly always.
-- **Whether a corpse drops loot at all** is the template's `lootChance` against
-  `random(10000000)` (around line 686).
+  (lines 583-594). A small `skillModChance` gives mods nearly always.
+- **Whether a corpse drops loot at all**: each entry of the mobile's `lootGroups` rolls on its
+  own, `random(10000000)` against the entry's `lootChance`; a won roll picks one group by the
+  groups' `chance` values, which add up to 10,000,000
+  (`LootManagerImplementation::createLootFromCollection`, lines 695-743).
 
 Measure before you claim an effect: generate loot into a test inventory from the console and
 count the tiers (skill `core3-server`).
 
 ## Traps
 
-- **`config-local.lua` must run on its own.** If it fails, `ConfigManager` logs
-  `ConfigManager failed to parse conf/config-local.lua` (`ConfigManager.cpp:42`) and its values
-  are not applied. Create every table you index (`Core3.X = Core3.X or {}`), and check the file
-  with `lua5.3 -e 'Core3 = {}' config-local.lua` before you restart. After a restart, grep the
-  log for `failed to parse`.
-- A manager global is read when its manager loads, a `Core3.*` key at first use: both usually
-  need a restart.
+- **`config-local.lua` must run on its own, or no configuration is applied.** If it fails,
+  `ConfigManager::loadConfigData` logs `ConfigManager failed to parse conf/config-local.lua` and
+  returns before it reads any value (`ConfigManager.cpp:41-44`); `ServerCore::processConfig`
+  logs `missing config file.. loading default values` (`src/server/ServerCore.cpp:1128-1131`)
+  and the server starts with every `Core3.*` key at its compiled default, `config.lua`'s
+  included. Create every table you index (`Core3.X = Core3.X or {}`), and check the file with
+  `lua5.3 -e 'Core3 = {}' config-local.lua` before you restart. After a restart, grep the log
+  for `failed to parse`.
 - **Two settings are read but change nothing.**
   - `maxSpawnQuantity` (`managers/resource_manager.lua:80`) is read in
     `ResourceManagerImplementation::loadConfigData`
@@ -89,7 +97,7 @@ count the tiers (skill `core3-server`).
     which no other code reads. To change how many resources spawn, use `spawnThrottling` and
     the pool sizes instead.
   - `bin/conf/features.lua` would be run by `Features::loadFeatures`
-    (`src/server/features/Features.cpp:16`), but nothing calls `loadFeatures`: `ServerCore`
+    (`src/server/features/Features.cpp:13`), but nothing calls `loadFeatures`: `ServerCore`
     declares a `features` member, sets it to `nullptr` (`src/server/ServerCore.cpp:94`) and never
     creates it. Feature switches are `Core3.*` config keys (the table above).
 - Changing a value the client displays (a capacity, a cap) can confuse players; prefer slowing
