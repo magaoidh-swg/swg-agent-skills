@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MIT
-// Screenshot one page of a web application with an installed browser, headless, through
-// playwright-core (no browser download). Default channel "msedge" (Microsoft Edge is on every
-// Windows 10 and 11 machine); "chrome" if Chrome is installed.
+// Screenshot one page of a web application, headless, through playwright-core. Without --channel it uses
+// Playwright's own headless shell when one is installed (`npx playwright install chromium-headless-shell`),
+// else Microsoft Edge (on every Windows 10 and 11 machine); --channel msedge or chrome names an installed browser.
 //
 // Usage:
 //   node web-shot.mjs <url-or-path> <out.png> [--base URL] [--channel msedge|chrome]
@@ -17,7 +17,7 @@
 import { chromium } from "playwright-core";
 
 const args = process.argv.slice(2);
-const opt = { full: false, width: 1440, height: 900, waitMs: 1500, waitFor: "", click: "", channel: "msedge", base: process.env.WEB_SHOT_BASE || "" };
+const opt = { full: false, width: 1440, height: 900, waitMs: 1500, waitFor: "", click: "", channel: "", base: process.env.WEB_SHOT_BASE || "" };
 const pos = [];
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
@@ -41,7 +41,10 @@ if (!/^https?:\/\//.test(target)) {
   target = new URL(target, opt.base.endsWith("/") ? opt.base : opt.base + "/").toString();
 }
 
-const browser = await chromium.launch({ channel: opt.channel, headless: true });
+// Without --channel: Playwright's own headless shell when it is installed, else Edge. A real Edge or Chrome does a
+// Windows logon check at every launch, which counts as a failed logon and can lock the account an agent runs as.
+const launch = (channel) => chromium.launch({ ...(channel ? { channel } : {}), headless: true });
+const browser = opt.channel ? await launch(opt.channel) : await launch("").catch(() => launch("msedge"));
 const errors = [];
 try {
   const page = await browser.newPage({ viewport: { width: opt.width, height: opt.height } });
