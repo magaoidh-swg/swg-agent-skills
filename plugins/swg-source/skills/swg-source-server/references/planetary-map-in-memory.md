@@ -13,13 +13,12 @@ read only from a running game server of that planet, and it changes while the ga
   the native that reads it; `:18229`: `_addPlanetaryMapLocation(...)`, what a building's script
   calls.
 - Seen in game: reading the map of a running planet with a script returned its locations; a
-  planet that had not started returned nothing.
+  planet that was not running returned nothing.
 
 **What it means.**
 
 - Read a planet's map from a script running on that planet's process, and keep your own copy
   with the time it was read.
-- A planet that has not started has no map
-  ([planets start when first visited](planets-start-when-first-visited.md)).
+- A planet that is not running has no map ([which planets run](which-planets-run.md)).
 - A map location is where players are sent, beside the building, not inside it.
 - An entry you add with `addPlanetaryMapLocation` is gone when that game server restarts.

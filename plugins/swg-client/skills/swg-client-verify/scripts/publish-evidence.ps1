@@ -23,6 +23,7 @@
 .PARAMETER Path      One or more image files (png, jpg, gif, webp; under 20 MB each).
 .PARAMETER Reviewed  Required for a public repository: you looked at each image and it is safe.
 .PARAMETER Force     Replace a file of the same name already under <issue>/.
+.PARAMETER Branch    The orphan branch the images go to (default evidence).
 .EXAMPLE
   publish-evidence.ps1 -Repo your-org/your-private-repo -Issue 12 -Path start.png
 .EXAMPLE

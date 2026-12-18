@@ -53,26 +53,8 @@ an SWG-Source server.
   thing at a known point) and **say so in the evidence**, or leave the check to a person at a
   client.
 
-## Failures seen while driving, and what they taught
+## Failures seen while driving
 
-- **A system prompt dimmed the screen and swallowed the mouse.** A Windows Firewall prompt for
-  an unrelated program put a full-screen overlay (window class `Shell_SystemDim`) over the
-  desktop. Every click and wheel turn went to it, so the camera could not zoom and the chat box
-  could not be clicked; focus then moved to a hidden window of another program. The keyboard
-  still reached the game once it had focus. The prompt was left for the machine's owner; the
-  scripts now refuse mouse input when the point is not the game's, and keys when the game does
-  not have focus.
-- **Enter landed on an open window's button.** A login reward window with a default button was
-  open: the first Enter pressed it instead of opening chat, and the letters typed next acted as
-  hotkeys (one opened the character sheet, another the datapad). Clicking the chat box avoids
-  it; with the mouse blocked, close windows with Esc first.
-- **A character created itself.** With the auto-login character setting removed and
-  auto-connect left on, the client went through character creation by itself with a random
-  name: [character-creation.md](character-creation.md).
-- **The character stayed in the world after the client left.** A client idle for about ten
-  minutes dropped to character selection; the server kept the character in the world and
-  wrote no logout, and a restart guard that read only the chat server thought nobody was on. The
-  stuck character was released by logging in again and typing `/logout`.
-- **A logout that never came.** Anything that moves the mouse or presses a key during the
-  countdown cancels `/logout` (a keepalive, another agent). The logout script stops keepalives
-  first and touches nothing until the record arrives.
+Each failure seen while driving the client (a system prompt that swallowed the mouse, Enter on a
+window's button, a character that created itself, the idle drop, a cancelled logout) is in
+[troubleshooting.md](troubleshooting.md), with its fix.

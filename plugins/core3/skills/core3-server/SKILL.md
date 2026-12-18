@@ -11,8 +11,9 @@ Paths are in [swgemu/Core3](https://github.com/swgemu/Core3), branch `unstable`,
 
 ## Build
 
-- `make` in `MMOCoreORB/` runs CMake and the IDL compiler, then builds into `build/unix`
-  (`Makefile`, target `build-cmake`). After that you can build from the generated build
+- `make` in `MMOCoreORB/` runs CMake with the IDL compiler as part of the build
+  (`cmake -DBUILD_IDL=ON`), then builds into `build/unix` (`Makefile`: the default target `all`
+  is `build-cmake-with-idl`, lines 58 and 119-121). After that you can build from the generated build
   directory directly. The binary is `core3`; it runs from `bin/`.
 - **Files added or removed: run `cmake .` in the build directory first.** Seen in builds: without
   it the link fails with undefined references, because the source list is collected when CMake
@@ -31,7 +32,8 @@ Paths are in [swgemu/Core3](https://github.com/swgemu/Core3), branch `unstable`,
   Seen in game: logging in before that count stops changing can time out the first login
   ("Zone scene timeout"). Wait for it.
 - After every start, grep the console output for `failed to parse` (a broken
-  `config-local.lua`, whose values are then not applied) and `attempt to` (Lua errors).
+  `config-local.lua`: then no configuration is applied at all, skill `core3-tuning`) and
+  `attempt to` (Lua errors).
 
 ## The console
 
@@ -57,12 +59,13 @@ with `runLuaFunction`, and remove it afterwards.
 
 - The console (standard output): startup, console replies, `runLuaFunction` results.
 - `bin/log/core3.log` (`LogFile` in `bin/conf/config.lua:217`): everything, including logins.
-- `bin/log/player.log`: per player, one JSON object per line, rotated
-  (`config.lua:224`). Seen in game: a C++ exception thrown during a player's command or login is
+- `bin/log/player.log`: one file for all players, one JSON object per line
+  (`PlayerManagerImplementation.cpp:128`, `writePlayerLogEntry` lines 482-486), moved aside to
+  `log/player-<milliseconds>.log` after `Core3.MaxLogLines` lines (`config.lua:224`). Seen in game: a C++ exception thrown during a player's command or login is
   logged there and nowhere else.
 
 ## Testing honestly
 
 A test character on a test server, never a real player's. Say what was tried in game and what was
 only built: a step that was not exercised is "not tested", not "works". Logging out outside a
-safe area leaves the character in the world, link dead, for three minutes (skill `core3-lua`).
+safe area leaves the character in the world, link dead, for a while (skill `core3-lua`).

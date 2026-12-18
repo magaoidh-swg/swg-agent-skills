@@ -3,9 +3,10 @@
 **The fact.** A script can keep a value on an object in two ways. An **objvar** (`setObjVar`,
 `getIntObjVar`, …) is part of the object: it is saved with a persisted object and moves with the
 object between game servers. A **script variable** (`utils.setScriptVar`,
-`utils.getStringScriptVar`, …) lives in a dictionary on the Java `obj_id`, in the memory of the
-game server that set it. It is gone when that server restarts, and another game server does not
-see it.
+`utils.getStringScriptVar`, …) lives in a dictionary on the Java `obj_id`, in memory. It is never
+saved: it is gone when the object is unloaded or the game restarts. While the object exists, the
+game copies its script variables to every other game server that holds the object (its
+authoritative copy and its proxies), so a script on another game server sees the same values.
 
 **Source.**
 
@@ -13,6 +14,15 @@ see it.
   first use by `getScriptVars()`.
 - `script/library/utils.java`: `setScriptVar` (from line 3038), `hasScriptVar`,
   `removeScriptVar`, `getStringScriptVar` all work on that dictionary.
+- The copies: once each frame of the game server (`ServerWorld.cpp:2866`,
+  `ServerObject::concludeScriptVars`), `obj_id.packAllScriptVars` (`script/obj_id.java:563-598`) packs the changes of each
+  object that has a proxy or an authoritative copy elsewhere and calls
+  `sendScriptVarsToProxies` (`script/base_class.java:22439-22442`), whose native
+  (`src:engine/server/library/serverScript/src/shared/ScriptMethodsObjectInfo.cpp:3366`) sends them
+  to the object's proxy list and its authoritative server. A game server that gets a new proxy
+  receives all of them (`ServerObject::forwardServerCreateAndBaselines`,
+  `src:engine/server/library/serverGame/src/shared/object/ServerObject_Synchronization.cpp:352-361`);
+  the message is applied in `GameServer.cpp`, `SynchronizeScriptVarsMessage` (line 1595).
 - The game keeps script variables on a planet object itself:
   `script/faction_perk/hq/planetary_base_register.java:35`.
 
@@ -20,7 +30,7 @@ see it.
 
 - State that must outlast a restart goes in an objvar on a persisted object, or outside the game.
 - An object created and not persisted keeps its objvars only as long as it exists.
-- A planet served by more than one game server has one set of script variables for each: a value
-  set on one process is not on the others.
 - An objvar on a player is saved with the player and travels with them; use a prefix of your own
   so yours can be told from the game's.
+- The copies are sent at the end of the frame, not when the value is set: a script on another
+  game server may read the old value until the message arrives (read in the source, not measured).

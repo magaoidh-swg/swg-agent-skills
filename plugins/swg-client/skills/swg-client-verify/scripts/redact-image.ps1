@@ -9,6 +9,13 @@
   back. Use it to hide a real player's name, an account name, a host name or an address before an
   image goes anywhere public. Open the output again and look at it.
   JPEG at quality 84 and 1280 wide keeps a game shot near 200 KB; keep PNG for text-heavy pages.
+.PARAMETER In       The picture to read.
+.PARAMETER Out      The picture to write; .jpg or .jpeg writes JPEG, anything else PNG.
+.PARAMETER Blur     Boxes to pixelate, "x,y,w,h", one or more.
+.PARAMETER Region   The box to keep, "x,y,w,h"; applied after the blur.
+.PARAMETER Top      Rows to cut off the top (a browser bar), when no -Region is given.
+.PARAMETER Width    Scale down to this width (never up).
+.PARAMETER Quality  JPEG quality, 1 to 100 (default 84).
 .EXAMPLE
   redact-image.ps1 -In start.png -Out start.jpg -Width 1280 -Quality 84
 .EXAMPLE

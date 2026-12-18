@@ -27,7 +27,7 @@ be chosen.
   cycle, as a fraction from 0 to 1. `utils.isNightTime` is
   `dsrc:sku.0/sys.server/compiled/game/script/library/utils.java:2496`.
 - The declarations: `script/base_class.java:17730` (`isValidLocation`), `:5317`
-  (`_getCollidesWithObject`), `:18949` (`getCoverAtLocation`), `:19038` (`getLocalDayLength`).
+  (`_getCollidesWithObject`), `:18949` (`getCoverAtLocation`), `:19033` (`getLocalDayLength`).
 
 **What it means.** Before a design builds on a native, read its C++: find the name in the
 `JF(...)` table of a `ScriptMethods*.cpp` file, then read the function. Then run it against a test

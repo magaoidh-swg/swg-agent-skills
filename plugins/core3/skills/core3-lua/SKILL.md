@@ -1,6 +1,6 @@
 ---
 name: core3-lua
-description: SWGEmu Core3 (Pre-CU) Lua and engine pitfalls - custom_scripts load order, one Lua state per worker thread, wrapping stock screenplay functions, conversation templates that cannot be registered twice, C++ exceptions that pass through pcall, unloaded container slots, the shared Lua object wrappers, object ids in Lua, server radial labels, client windows, droid templates, and link-dead sessions. Use when writing or debugging Core3 screenplays, conversation handlers, Lua bindings or templates, or anything that runs at login.
+description: SWGEmu Core3 (Pre-CU) Lua and engine pitfalls - custom_scripts load order, one Lua state per worker thread, wrapping stock screenplay functions, conversation templates registered twice, C++ exceptions that pass through pcall, unloaded container slots, the shared Lua object wrappers, object ids in Lua, server radial labels, client windows, droid templates, and link-dead sessions. Use when writing or debugging Core3 screenplays, conversation handlers, Lua bindings or templates, or anything that runs at login.
 ---
 
 # Core3 Lua and engine pitfalls
@@ -22,8 +22,10 @@ Core3. Paths are in [swgemu/Core3](https://github.com/swgemu/Core3), branch `uns
   stay clean.
 - **One Lua state per worker thread.** The director keeps a `ThreadLocal<Lua*> localLua`
   (`src/server/zone/managers/director/DirectorManager.h:56`), and `reloadscreenplays`
-  (console, `src/server/ServerCore.cpp:385`) re-runs every file in each. A Lua table is not
-  shared state: another thread sees another table, and a reload empties it. Keep state in
+  (console, `src/server/ServerCore.cpp:385`) raises a version number
+  (`DirectorManager::reloadScreenPlays`, `DirectorManager.cpp:945`), so each state re-runs every
+  screenplay file the next time its thread uses it (`DirectorManager.cpp:3461-3465`). A Lua table
+  is not shared state: another thread sees another table, and a reload rebuilds it. Keep state in
   screenplay data (`readScreenPlayData` / `writeScreenPlayData`, saved with the player;
   `DirectorManager.cpp:505-506`) or in shared memory (`readData` / `writeData` /
   `readStringData` in `bin/scripts/screenplays/screenplay.lua:5-25`, over
@@ -39,20 +41,25 @@ Core3. Paths are in [swgemu/Core3](https://github.com/swgemu/Core3), branch `uns
   ```
 
   Several systems may wrap the same function; each must call through.
-- **A conversation template cannot be registered twice.** The second `addConversationTemplate`
-  of a name fails with `DUPLICATE_CONVO`
-  (`src/server/zone/managers/creature/CreatureTemplateManager.cpp:260`). To add screens to a
-  template you create, build it fully before you register it. A stock template cannot be
-  changed by registering it again from `custom_scripts`.
+- **A conversation template registered twice: the last one wins, with an error.**
+  `CreatureTemplateManager::addConversationTemplate`
+  (`src/server/zone/managers/creature/CreatureTemplateManager.cpp:239`) logs
+  `overwriting convoTemplate <name> with <file>`, sets `ERROR_CODE` to `DUPLICATE_CONVO` and then
+  replaces the stored template (`conversations.put`, lines 252-263). Startup goes on:
+  `ZoneServerImplementation.cpp:173` ignores what `loadTemplates` returns, and the file that
+  registered it again is named in the log (`running file scripts/mobile/…`, line 196). The
+  template is read when it is registered (line 265), so build it fully before you register it:
+  screens added afterwards are not seen. A stock template replaced from `custom_scripts` this way
+  logs errors at every start (read in the source, not tried in game); wrapping its handler
+  (above) is the clean way to change a stock conversation.
 - **`registerScreenPlay("Name", true)`** stores the flag
   (`DirectorManager::registerScreenPlay`, `DirectorManager.cpp:1317`), and
   `startGlobalScreenPlays` (`DirectorManager.cpp:353`) calls `Name:start()` for each one
-  flagged true, after load. Startup logs `Started N of M screenplays` every five seconds; a
-  screenplay is not running until that count has passed it.
-- **Manager configurations are not screenplays.** `bin/scripts/managers/*.lua` are run once by
-  their C++ manager in its own Lua state and read as globals, for example
-  `PlayerManagerImplementation::loadLuaConfig` (`src/server/zone/managers/player/PlayerManagerImplementation.cpp:237-254`).
-  Changing one from a screenplay does nothing. See skill `core3-tuning`.
+  flagged true, after load. A screenplay is not running until the startup count has passed it
+  (`Started N of M screenplays`, skill `core3-server`).
+- **Manager configurations are not screenplays.** `bin/scripts/managers/*.lua` are run by their
+  C++ manager in its own Lua state, so changing one of their globals from a screenplay does
+  nothing. Where they are read and how a change applies: skill `core3-tuning`.
 - **Screenplay tables can be retuned after they load**: set the field from a custom screenplay
   that loads later. A value already used at load (for example a server event scheduled at
   startup) keeps the old value until it is scheduled again.
@@ -78,14 +85,13 @@ Core3. Paths are in [swgemu/Core3](https://github.com/swgemu/Core3), branch `uns
   failed an assertion that stopped the server. Check what an object is (`isCreatureObject()`,
   `getGameObjectType()`) before you wrap it as a subclass.
 - **engine3 `File::exists()` is false until the file is opened**: it tests the file descriptor
-  (`MMOEngine/src/system/io/File.h:61-63` in engine3). To probe a path, open it, as stock code
+  (`MMOEngine/src/system/io/File.h:62-64` in engine3). To probe a path, open it, as stock code
   does through a `FileReader`, or use Lua's `io.open`.
 - **Object ids are 64-bit numbers.** Lua prints a large one in exponent form; format with
   `string.format("%.0f", oid)` before using it as a key or in text.
 - **`ConfigManager` flattens nested tables**: `Core3.Foo = { Bar = 1 }` is read as
-  `"Core3.Foo.Bar"` (`ConfigManager::parseConfigData`, `src/conf/ConfigManager.cpp:164`). Many
-  getters cache the value on first read (`ConfigManager.h`, the `cached…` statics): restart to
-  apply a change.
+  `"Core3.Foo.Bar"` (`ConfigManager::parseConfigData`, `src/conf/ConfigManager.cpp:164`). When a
+  changed key takes effect: skill `core3-tuning`.
 
 ## Client windows
 

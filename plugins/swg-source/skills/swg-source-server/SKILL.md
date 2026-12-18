@@ -26,8 +26,9 @@ function named beside them.
 
 **Processes and zones.** A cluster is a central server, a planet server and one or more game
 servers for each zone, and login, chat, connection and database processes. `game enumerate` on
-the console lists the game servers that run. A zone nobody has travelled to may not run at all:
-[planets start when first visited](references/planets-start-when-first-visited.md). A zone that
+the console lists the game servers that run. Every zone in the configuration starts at boot; one
+that is not running is started when a character travels there:
+[which planets run](references/which-planets-run.md). A zone that
 was started again is listed under a number it never had:
 [a zone's restart is told by its process number](references/a-zones-restart-is-a-new-process-number.md).
 

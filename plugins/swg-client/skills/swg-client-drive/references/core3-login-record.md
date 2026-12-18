@@ -16,8 +16,12 @@ It is rewritten at each session start and end (`PlayerObjectImplementation::rese
 and `logSessionStats` call `PlayerManager::updateOnlinePlayers`, lines 1943 and 1965 of
 `src/server/zone/objects/player/PlayerObjectImplementation.cpp`), every
 `Core3.OnlineLogSeconds` seconds (default 300, `src/conf/ConfigManager.h`
-`getOnlineLogSeconds`), and on `/server who`. `log/online-players.log` gets a line on each of
-those too unless `Core3.LogOnlineOnSessionChange` is false.
+`getOnlineLogSeconds`; `OnlinePlayerLogTask.h:36`), and on `/server who`
+(`ServerWhoCommand.h:57`). `log/online-players.log` gets a line at each timed rewrite, and at each
+session start and end while `Core3.LogOnlineOnSessionChange` is true (the default,
+`PlayerManagerImplementation.cpp:223`; `PlayerManager::updateOnlinePlayers`,
+`PlayerManager.idl:654-656`). `/server who` rewrites `who.json` only, although its help text
+says it updates both (`logOnlinePlayers(true)` returns before the log, line 7365).
 
 Use it in **Poll** mode: the scripts read the snapshot again every second or two, and "in the
 world" means an entry for the character's first name that is not marked offline. In the

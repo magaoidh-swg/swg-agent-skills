@@ -121,23 +121,18 @@ running: look at the shot, run it again).
   leave pointer mode with no window open).
 - **Logout rules differ by server.** SWG-Source counts down 30 seconds; Core3 also cancels the
   countdown unless the character sits (`swg-logout.ps1 -Before "/sit"`). See the record notes.
-- **Idle drop.** Seen on an NGE client: after about ten idle minutes it dropped to character
-  selection while the server kept the character in the world and wrote no logout. Log out as
-  soon as the check is done, or run the keepalive between steps.
+- **Do not leave the client idle.** An idle client drops to character selection while the
+  server keeps the character in the world. Log out as soon as the check is done, or run the
+  keepalive between steps.
 
 ## What goes wrong
 
-The failures actually seen, and the fix for each:
-[references/troubleshooting.md](references/troubleshooting.md). The ones that cost the most:
-
-- A Windows security prompt dims the whole screen: every click and wheel turn goes to it, the
-  keyboard still reaches the game. The scripts refuse mouse input when the point is not the
-  game's, and refuse keys when the game does not have focus.
-- Enter pressed while a window with a default button is open (a login reward window) presses
-  that button, and the typed letters then act as hotkeys. Click the chat box, or close windows
-  with `{ESC}` first.
-- With the auto-login character setting removed and auto-connect left on, the client creates a
-  new character with a random name by itself.
+Every failure seen, with its sign, cause and fix, is in
+[references/troubleshooting.md](references/troubleshooting.md): read it before a first run. The
+costliest: a Windows security prompt that swallows every click, Enter landing on an open
+window's button, and a character that creates itself when the auto-login character setting is
+removed ([references/character-creation.md](references/character-creation.md)). The scripts
+refuse mouse input when the point is not the game's, and keys when the game does not have focus.
 
 ## Related skills
 

@@ -8,7 +8,8 @@
   -Click "x,y" is in the game window's own pixels (as in an unscaled swg-shot.ps1 picture), not
   screen pixels. -Keys takes names: {ENTER} {ESC} {TAB} {BACKSPACE} {SPACE} {UP} {DOWN} {LEFT}
   {RIGHT} {DELETE} {HOME} {END}, several in a row. -Vk taps virtual-key codes held for -HoldMs
-  (0x57 W, 0x53 S, 0x41 A, 0x44 D, 0x12 Alt). Order: click, type, keys, vk.
+  (0x12 Alt; never movement keys: a character is placed server-side, not steered). Order: click,
+  type, keys, vk.
   Typed letters act as hotkeys when the chat input does not have focus: use swg-say.ps1 for chat.
   -Vk with PointerKey (Alt) is refused while the game shows a pointer: the tap toggles the
   client's interface mode and hides an open game window without answering it (the client shows
