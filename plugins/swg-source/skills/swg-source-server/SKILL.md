@@ -1,6 +1,6 @@
 ---
 name: swg-source-server
-description: How the SWG-Source (NGE) game server works - the cluster's processes and zones, Java scripts and triggers and the order scripts run in, objvars versus script variables, datatables (.tab to .iff, CRLF), string ids and which channels take free text, natives that are stubs or stop the process, the console and runScript, compiling one script to check it, the planetary map, quests, named money accounts, the customer service and god mode logs (turning them on, their lines), and what the game database holds. Use before reading or writing SWG-Source scripts or datatables, when planning a feature for an SWG-Source server, and when a claim about the game needs a file and line.
+description: How the SWG-Source (NGE) game server works - the cluster's processes and zones, Java scripts and triggers and the order scripts run in, objvars versus script variables, datatables (.tab to .iff, CRLF), string ids and which channels take free text, natives that are stubs or stop the process, the console and runScript, compiling one script to check it, the planetary map, quests, named money accounts, the customer service and god mode logs (turning them on, their lines), and what the game database holds, and how to make a resource type end or a player structure exist on a test server. Use before reading or writing SWG-Source scripts or datatables, when planning a feature for an SWG-Source server, and when a claim about the game needs a file and line.
 ---
 
 # The SWG-Source engine
@@ -77,6 +77,12 @@ that must exist before the start).
 **The game database.**
 [What it says about resources and the market](references/game-database-resources-and-market.md):
 the game's clock, packed columns, listing flags.
+
+**Making a condition happen on a test server.**
+[Ending a resource type on purpose](references/ending-a-resource-type-on-purpose.md): move its
+moment with the game stopped; the clock is saved only with data.
+[A player's structure without a player](references/a-structure-without-a-player.md):
+`createObject`, `setOwner`, `persistObject`.
 
 ## Compile a script to check it
 
