@@ -1,8 +1,9 @@
-# SWG server skills
+# SWG agent skills
 
-Agent skills for people who run or develop a **Star Wars Galaxies private server**. They hold
-what an AI coding agent needs to know about the two open server engines, and how to check
-server work in game, so it does not have to learn it again on every server:
+Agent skills for people who run or develop a **Star Wars Galaxies private server** and its game
+client. They hold what an AI coding agent needs to know about the two open server engines, and
+how to drive a game client and check work in game, so it does not have to learn it again on
+every server:
 
 | Plugin | For | What it knows |
 |---|---|---|
@@ -18,14 +19,18 @@ The skills use the open [Agent Skills](https://agentskills.io/specification) for
 harness that reads `SKILL.md` can use them. Install the plugin of the engine you run, and
 `swg-client` if an agent should check work in game.
 
+This repository was called `swg-server-skills` until December 2026. GitHub redirects the old
+address, but the marketplace is now named `swg-agent-skills`: where a settings file enables
+`core3@swg-server-skills`, change both the marketplace's name and the name after the `@`.
+
 ## Install
 
 ### Claude Code
 
 ```sh
-claude plugin marketplace add magaoidh-swg/swg-server-skills
-claude plugin install core3@swg-server-skills        # or swg-source@swg-server-skills
-claude plugin install swg-client@swg-server-skills
+claude plugin marketplace add magaoidh-swg/swg-agent-skills
+claude plugin install core3@swg-agent-skills        # or swg-source@swg-agent-skills
+claude plugin install swg-client@swg-agent-skills
 ```
 
 To offer the plugin to everyone who opens a repository, add this to the repository's
@@ -35,12 +40,12 @@ Claude Code honours them after the folder is trusted):
 ```json
 {
   "extraKnownMarketplaces": {
-    "swg-server-skills": {
-      "source": { "source": "github", "repo": "magaoidh-swg/swg-server-skills" }
+    "swg-agent-skills": {
+      "source": { "source": "github", "repo": "magaoidh-swg/swg-agent-skills" }
     }
   },
   "enabledPlugins": {
-    "core3@swg-server-skills": true
+    "core3@swg-agent-skills": true
   }
 }
 ```
@@ -50,9 +55,9 @@ Docs: [plugin marketplaces](https://code.claude.com/docs/en/plugin-marketplaces)
 ### Codex
 
 ```sh
-codex plugin marketplace add magaoidh-swg/swg-server-skills
-codex plugin add core3@swg-server-skills             # or swg-source@swg-server-skills
-codex plugin add swg-client@swg-server-skills
+codex plugin marketplace add magaoidh-swg/swg-agent-skills
+codex plugin add core3@swg-agent-skills             # or swg-source@swg-agent-skills
+codex plugin add swg-client@swg-agent-skills
 ```
 
 Codex reads the marketplace at [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json)
@@ -65,9 +70,9 @@ The [`skills` CLI](https://github.com/vercel-labs/skills) copies skills into the
 harness reads, such as `.agents/skills/`:
 
 ```sh
-npx skills add magaoidh-swg/swg-server-skills --list          # what is here
-npx skills add magaoidh-swg/swg-server-skills --skill core3-lua
-npx skills add magaoidh-swg/swg-server-skills --skill 'swg-client-*'
+npx skills add magaoidh-swg/swg-agent-skills --list          # what is here
+npx skills add magaoidh-swg/swg-agent-skills --skill core3-lua
+npx skills add magaoidh-swg/swg-agent-skills --skill 'swg-client-*'
 ```
 
 Or copy a skill folder (`plugins/<plugin>/skills/<skill>/`) into your harness's skills folder

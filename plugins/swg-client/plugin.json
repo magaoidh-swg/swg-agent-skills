@@ -7,8 +7,8 @@
     "name": "magaoidh-swg",
     "url": "https://github.com/magaoidh-swg"
   },
-  "homepage": "https://github.com/magaoidh-swg/swg-server-skills",
-  "repository": "https://github.com/magaoidh-swg/swg-server-skills",
+  "homepage": "https://github.com/magaoidh-swg/swg-agent-skills",
+  "repository": "https://github.com/magaoidh-swg/swg-agent-skills",
   "license": "MIT",
   "keywords": ["swg", "star-wars-galaxies", "game-client", "testing", "evidence", "powershell"]
 }

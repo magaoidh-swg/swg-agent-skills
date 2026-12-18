@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MIT
-// Screenshot one page of a web application, headless, through playwright-core. Without --channel it uses
-// Playwright's own headless shell when one is installed (`npx playwright install chromium-headless-shell`),
-// else Microsoft Edge (on every Windows 10 and 11 machine); --channel msedge or chrome names an installed browser.
+// Screenshot one page of a web application, headless, through playwright-core. It uses Playwright's own
+// headless shell (`npx playwright-core install chromium-headless-shell`, once). An installed browser is used
+// only when --channel msedge or chrome names it: on Windows each launch of one counts as a failed logon.
 //
 // Usage:
 //   node web-shot.mjs <url-or-path> <out.png> [--base URL] [--channel msedge|chrome]
@@ -13,7 +13,7 @@
 // Keep the address in the environment, not in a public repository: it is often a private one.
 //
 // Prints the page title, the final URL, the HTTP status, and any console errors.
-// Exit codes: 0 saved, 1 bad arguments, 2 page failed (status >= 400 or navigation error).
+// Exit codes: 0 saved, 1 bad arguments or no browser, 2 page failed (status >= 400 or navigation error).
 import { chromium } from "playwright-core";
 
 const args = process.argv.slice(2);
@@ -41,10 +41,18 @@ if (!/^https?:\/\//.test(target)) {
   target = new URL(target, opt.base.endsWith("/") ? opt.base : opt.base + "/").toString();
 }
 
-// Without --channel: Playwright's own headless shell when it is installed, else Edge. A real Edge or Chrome does a
-// Windows logon check at every launch, which counts as a failed logon and can lock the account an agent runs as.
+// Without --channel: Playwright's own headless shell, and no other browser in its place. A real Edge or Chrome
+// does a Windows logon check at every launch, which counts as a failed logon and can lock the account an agent
+// runs as, so one is started only when --channel asks for it.
 const launch = (channel) => chromium.launch({ ...(channel ? { channel } : {}), headless: true });
-const browser = opt.channel ? await launch(opt.channel) : await launch("").catch(() => launch("msedge"));
+let browser;
+try {
+  browser = await launch(opt.channel);
+} catch (e) {
+  if (opt.channel) console.error(`could not start ${opt.channel}: ${e.message.split("\n")[0]}`);
+  else console.error("Playwright's headless shell is not installed. Install it once, in this folder:\n  npx playwright-core install chromium-headless-shell\nAn installed browser is used only with --channel msedge or chrome (on Windows each launch counts as a failed logon).");
+  process.exit(1);
+}
 const errors = [];
 try {
   const page = await browser.newPage({ viewport: { width: opt.width, height: opt.height } });

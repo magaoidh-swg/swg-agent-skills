@@ -1,7 +1,7 @@
-# Working in swg-server-skills
+# Working in swg-agent-skills
 
-This repository holds agent skills about the SWG private-server engines, and about checking server
-work in game, for any server. It is public and MIT licensed. It holds prose, citations and the
+This repository holds agent skills about the SWG private-server engines, and about driving a game
+client and checking work in game, for any server. It is public and MIT licensed. It holds prose, citations and the
 skills' own scripts, not engine code.
 
 ## Layout
