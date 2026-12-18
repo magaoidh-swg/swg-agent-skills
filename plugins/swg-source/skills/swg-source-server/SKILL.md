@@ -1,6 +1,6 @@
 ---
 name: swg-source-server
-description: How the SWG-Source (NGE) game server works - the cluster's processes and zones, Java scripts and triggers and the order scripts run in, objvars versus script variables, datatables (.tab to .iff, CRLF), string ids and which channels take free text, natives that are stubs or stop the process, the console and runScript, compiling one script to check it, the planetary map, quests, named money accounts, the customer service and god mode logs (turning them on, their lines), and what the game database holds, and how to make a resource type end or a player structure exist on a test server. Use before reading or writing SWG-Source scripts or datatables, when planning a feature for an SWG-Source server, and when a claim about the game needs a file and line.
+description: How the SWG-Source (NGE) game server works - the cluster's processes and zones, Java scripts and triggers and the order scripts run in, objvars versus script variables, datatables (.tab to .iff, CRLF), string ids and which channels take free text, natives that are stubs or stop the process, the console and runScript, compiling one script to check it, the planetary map and the axes (x east, z north), quests, named money accounts, the countdown bar, theaters, weather, /report, factions on leave, what a placed object does, the customer service and god mode logs (turning them on, their lines), and what the game database holds, and how to make a resource type end or a player structure exist on a test server. Use before reading or writing SWG-Source scripts or datatables, when planning a feature for an SWG-Source server, and when a claim about the game needs a file and line.
 ---
 
 # The SWG-Source engine
@@ -65,10 +65,21 @@ process. [How the text is passed, and what silence means](references/console-run
 
 **The world, quests and money.**
 [The planetary map lives in memory](references/planetary-map-in-memory.md).
+[x is east, z is north](references/x-is-east-z-is-north.md).
+[The weather is not saved, and no script can read it](references/weather-is-not-saved-or-read.md).
+[An engine theater's master is made at height zero](references/a-theater-is-made-at-height-zero.md):
+measure heights before you use one.
+[A placed object works as its template says](references/a-placed-object-works-as-its-template-says.md),
+terminals and the character builder included.
 [A shipped quest's follow-on hangs on its tasks](references/quest-follow-on-hangs-on-tasks.md).
 [A quest signal wakes every step that listens for it](references/a-quest-signal-wakes-every-listener.md).
 [Credits come from named accounts](references/credits-come-from-named-accounts.md).
 [A window says nothing when its player logs out](references/a-window-says-nothing-at-logout.md).
+[The countdown bar takes free text and does not close at zero](references/the-countdown-bar-takes-free-text.md).
+
+**Players.** [A character on leave has no faction](references/a-character-on-leave-has-no-faction.md)
+as `factions.getFaction` reports it.
+[/report takes no reason, and a stock server does nothing with it](references/a-report-runs-a-trigger-nobody-handles.md).
 
 **The game's own logs.** Admin commands, god mode, trades and credits are written to the log
 channels `CustomerService` and `GodMode`, which land nowhere until a `[SharedLog] logTarget` is
