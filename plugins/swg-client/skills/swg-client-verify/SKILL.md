@@ -34,7 +34,10 @@ If the change is merged but not deployed, stop: the issue stays open.
   `npm install` in `scripts/` once). It prints the title, the URL, the HTTP status and console
   errors, and exits 2 on a failed page. Put the address in `WEB_SHOT_BASE`, not in a command
   you paste into an issue: it is often private. Seen: `msedge --headless --screenshot` wrote
-  nothing on Windows; playwright-core with `channel: "msedge"` worked.
+  nothing on Windows; playwright-core with `channel: "msedge"` worked. Seen too: on Windows an installed
+  Edge or Chrome does a logon check at every launch, which counts as a failed logon (two for Edge) and locked
+  the account an agent ran as after a few launches; Playwright's headless shell does none, so the script uses
+  it when it is installed and an agent should install it.
 - **In the server's logs, read only.** `server-logs.ps1 -Source <name> -Lines 500 -Match 'ERROR'`
   reads a source named in its settings file
   ([`scripts/server-logs.example.psd1`](scripts/server-logs.example.psd1)); the filter runs on
