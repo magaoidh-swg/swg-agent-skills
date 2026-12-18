@@ -8,7 +8,7 @@ every server:
 | Plugin | For | What it knows |
 |---|---|---|
 | [`core3`](plugins/core3/) | [SWGEmu Core3](https://github.com/swgemu/Core3) (Pre-CU), C++ and Lua | Lua and engine pitfalls, where each gameplay rate and switch lives, the server console |
-| [`swg-source`](plugins/swg-source/) | [SWG-Source](https://github.com/SWG-Source) (NGE), C++ and Java | Processes and zones, scripts and triggers, objvars, datatables, string ids, natives, the console, the game database |
+| [`swg-source`](plugins/swg-source/) | [SWG-Source](https://github.com/SWG-Source) (NGE), C++ and Java | Processes and zones, scripts and triggers, objvars, datatables, string ids, natives, the console, the game database, and building the 64-bit client from source with the patch archive it needs |
 | [`swg-client`](plugins/swg-client/) | Either engine, with a game client on Windows | Driving a game client from an agent (start, chat, camera, screenshots, a clean logout confirmed by the server), what that can and cannot prove, and verifying deployed work with evidence on the issue. Carries PowerShell and Node scripts |
 
 Every fact names the file and line in the engine's public source that it comes from, or says how
