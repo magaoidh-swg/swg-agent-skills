@@ -31,6 +31,11 @@ an SWG-Source server.
   really stand. A point that looked hidden behind a building's facade on a map was in plain view
   from the plaza in game, and a check of what can be seen from a point gave wrong answers behind
   that facade.
+- **A held button or a drag.** The scripts click and type; they have no press-and-hold and no
+  drag. Seen in the 64-bit NGE client: a press, moves and a release sent with `mouse_event`
+  (relative and absolute, and as posted window messages) arrived as clicks only. So an object's
+  radial menu in the world and moving an item (into a trade window, a container, onto a
+  player) cannot be done this way: a trade was made with typed credits, not with an item.
 - **Timing.** Each step takes seconds, and the capture shows the screen a moment after the
   input. Cooldowns, countdowns, buffs that expire and anything measured in less than a few
   seconds cannot be timed.

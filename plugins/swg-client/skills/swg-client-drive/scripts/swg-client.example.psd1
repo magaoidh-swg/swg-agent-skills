@@ -41,6 +41,9 @@
     # A) A JSON-lines events file on the server host, read over ssh (key authentication, no
     #    prompt), with one line per login and logout. Commands are arrays: program, arguments.
     #    No double quotes inside them: Windows PowerShell 5.1 mangles them for native programs.
+    #    A server in a container: put 'timeout', '900' before 'tail' inside the 'docker exec' of
+    #    Follow. Ending ssh does not end a 'tail -F' started by 'docker exec', and one is left
+    #    running in the container for every start and logout.
     Tail   = @('ssh', '-o', 'BatchMode=yes', 'game-host', 'tail', '-n', '{lines}', '/srv/swg/logs/events.jsonl')
     Follow = @('ssh', '-o', 'BatchMode=yes', '-o', 'ServerAliveInterval=15', 'game-host', 'tail', '-n', '0', '-F', '/srv/swg/logs/events.jsonl')
     Login  = '"type":"login".*"player":"{first}"'

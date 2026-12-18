@@ -1,6 +1,6 @@
 {
-  "name": "swg-server-skills",
-  "description": "Agent skills for running and developing Star Wars Galaxies private servers: SWGEmu Core3, SWG-Source (NGE), and checking server work in game with evidence.",
+  "name": "swg-agent-skills",
+  "description": "Agent skills for running and developing Star Wars Galaxies private servers and driving their game clients: SWGEmu Core3, SWG-Source (NGE), and checking work in game with evidence.",
   "owner": {
     "name": "magaoidh-swg",
     "url": "https://github.com/magaoidh-swg"
